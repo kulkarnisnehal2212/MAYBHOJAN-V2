@@ -15,7 +15,7 @@ export default function WelcomeActions() {
       entering={FadeInUp.delay(450)}
       style={{
         paddingHorizontal: 30,
-        marginTop: 20,
+        marginTop: 30,
       }}
     >
       <AppButton
@@ -23,43 +23,53 @@ export default function WelcomeActions() {
         onPress={() => router.push("/(auth)/login")}
       />
 
-      <AppText
-        align="center"
-        style={{
-          marginTop: 18,
-          color: colors.textSecondary,
-        }}
-      >
-        Already have an account?
-      </AppText>
-
-      <AppButton
-        title="Sign In"
-        variant="text"
-        onPress={() => router.push("/(auth)/login")}
-      />
-
       <View
         style={{
-          flexDirection: "row",
-          justifyContent: "center",
+          marginTop: 28,
           alignItems: "center",
-          marginTop: 30,
         }}
       >
-        <MaterialCommunityIcons
-          name="shield-check-outline"
-          size={18}
-          color="#2E7D32"
-        />
-
-        <AppText
+        <View
           style={{
-            marginLeft: 8,
-            color: colors.textSecondary,
+            flexDirection: "row",
+            alignItems: "center",
+            backgroundColor: "#F8FAF8",
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            borderRadius: 30,
+            borderWidth: 1,
+            borderColor: "#E5F3E8",
           }}
         >
-          Verified Home Chefs
+          <MaterialCommunityIcons
+            name="shield-check-outline"
+            size={18}
+            color="#2E7D32"
+          />
+
+          <AppText
+            style={{
+              marginLeft: 8,
+              color: colors.textSecondary,
+              fontSize: 14,
+            }}
+          >
+            Verified Home Chefs
+          </AppText>
+        </View>
+
+        <AppText
+          align="center"
+          style={{
+            marginTop: 14,
+            color: colors.textSecondary,
+            fontSize: 13,
+            lineHeight: 20,
+            paddingHorizontal: 16,
+          }}
+        >
+          Join thousands of food lovers enjoying fresh, hygienic and authentic
+          homemade meals every day.
         </AppText>
       </View>
     </Animated.View>

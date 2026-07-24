@@ -1,9 +1,5 @@
 import { StyleSheet } from "react-native";
 
-import theme from "@/theme";
-
-const { colors } = theme;
-
 export default StyleSheet.create({
   container: {
     marginBottom: 18,
@@ -11,22 +7,60 @@ export default StyleSheet.create({
 
   label: {
     marginBottom: 8,
+    fontSize: 14,
+    color: "#3D2A1D",
+    fontWeight: "600",
+  },
+
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+
+    minHeight: 56,
+
+    backgroundColor: "#FFFFFF",
+
+    borderRadius: 18,
+
+    borderWidth: 1,
+
+    borderColor: "#E9DDD2",
+
+    paddingHorizontal: 16,
   },
 
   input: {
-    height: 56,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    backgroundColor: "#FFFFFF",
-    color: colors.text,
+    flex: 1,
+
+    fontSize: 15,
+
+    color: "#1F2937",
+
+    paddingVertical: 16,
+  },
+
+  inputWithLeftIcon: {
+    marginLeft: 12,
+  },
+
+  inputWithRightIcon: {
+    marginRight: 12,
+  },
+
+  leftIcon: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  rightIcon: {
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   error: {
     marginTop: 6,
-    color: "#EF4444",
-    fontSize: 13,
+    marginLeft: 4,
+    color: "#DC2626",
+    fontSize: 12,
   },
 });
