@@ -1,23 +1,22 @@
-import { StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+// components/delivery/common/VerificationInfoCard.tsx
 
 import AppText from "@/components/common/AppText";
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 
 export default function VerificationInfoCard() {
   return (
     <View style={styles.container}>
-      <View style={styles.icon}>
-        <Ionicons name="shield-checkmark" size={18} color="#FFFFFF" />
+      <View style={styles.iconWrap}>
+        <Ionicons name="lock-closed" size={18} color="#FFFFFF" />
       </View>
-
-      <View style={{ flex: 1 }}>
-        <AppText variant="label" weight="bold">
+      <View style={styles.text}>
+        <AppText variant="label" weight="bold" color="#1C4A30" style={{ marginBottom: 3 }}>
           Secure Verification
         </AppText>
-
-        <AppText variant="bodySmall" color="#6B7280" style={{ marginTop: 4 }}>
-          Your license is encrypted and securely stored. It is only used for
-          identity verification.
+        <AppText variant="caption" color="#2D6A4F" style={{ lineHeight: 18 }}>
+          Your license is encrypted and only reviewed by the MayBhojan
+          verification team. It is never shared with third parties.
         </AppText>
       </View>
     </View>
@@ -26,21 +25,24 @@ export default function VerificationInfoCard() {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 24,
-    backgroundColor: "#EEF8F2",
-    borderRadius: 18,
-    padding: 16,
     flexDirection: "row",
+    backgroundColor: "#ECFDF5",
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#A7F3D0",
+    marginTop: 16,
     alignItems: "flex-start",
   },
-
-  icon: {
+  iconWrap: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: "#34A853",
+    borderRadius: 12,
+    backgroundColor: "#10B981",
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 12,
+    marginRight: 14,
+    flexShrink: 0,
   },
+  text: { flex: 1 },
 });

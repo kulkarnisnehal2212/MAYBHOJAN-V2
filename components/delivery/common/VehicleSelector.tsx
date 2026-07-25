@@ -1,52 +1,47 @@
-import { StyleSheet, Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+// components/delivery/common/VehicleSelector.tsx
 
 import AppText from "@/components/common/AppText";
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, StyleSheet, View } from "react-native";
 
 const VEHICLES = [
-  {
-    label: "Bike",
-    icon: "bicycle",
-  },
-  {
-    label: "Scooter",
-    icon: "car-sport",
-  },
-  {
-    label: "Bicycle",
-    icon: "walk",
-  },
+  { label: "Bike",    icon: "bicycle"    },
+  { label: "Scooter", icon: "car-sport"  },
+  { label: "Bicycle", icon: "walk"       },
 ] as const;
 
 interface Props {
   value: string;
-  onChange: (value: string) => void;
+  onChange: (v: string) => void;
 }
 
 export default function VehicleSelector({ value, onChange }: Props) {
   return (
     <View style={styles.row}>
-      {VEHICLES.map((item) => {
-        const selected = value === item.label;
-
+      {VEHICLES.map((v) => {
+        const selected = value === v.label;
         return (
           <Pressable
-            key={item.label}
-            style={[styles.card, selected && styles.selected]}
-            onPress={() => onChange(item.label)}
+            key={v.label}
+            style={[styles.card, selected && styles.cardSelected]}
+            onPress={() => onChange(v.label)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
           >
-            <Ionicons
-              name={item.icon}
-              size={26}
-              color={selected ? "#C56A18" : "#888"}
-            />
-
+            <View style={[styles.iconWrap, selected && styles.iconWrapSelected]}>
+              <Ionicons
+                name={v.icon}
+                size={24}
+                color={selected ? "#FFFFFF" : "#9C8070"}
+              />
+            </View>
             <AppText
               variant="bodySmall"
-              weight={selected ? "bold" : "medium"}
+              weight={selected ? "bold" : "regular"}
+              color={selected ? "#B35A00" : "#6B7280"}
               style={{ marginTop: 8 }}
             >
-              {item.label}
+              {v.label}
             </AppText>
           </Pressable>
         );
@@ -58,22 +53,35 @@ export default function VehicleSelector({ value, onChange }: Props) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    gap: 10,
   },
-
   card: {
-    width: "31%",
-    height: 100,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: "#E7E7E7",
-    backgroundColor: "#FFFFFF",
+    flex: 1,
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: "#EDE0D4",
+    backgroundColor: "#FAFAFA",
+    alignItems: "center",
+  },
+  cardSelected: {
+    borderColor: "#F28C28",
+    backgroundColor: "#FFF5EB",
+    shadowColor: "#F28C28",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  iconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: "#F3EDE8",
     justifyContent: "center",
     alignItems: "center",
   },
-
-  selected: {
-    borderColor: "#F28C28",
-    backgroundColor: "#FFF5EB",
+  iconWrapSelected: {
+    backgroundColor: "#F28C28",
   },
 });

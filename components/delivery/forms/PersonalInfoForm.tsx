@@ -1,133 +1,109 @@
-import { Controller, useForm } from "react-hook-form";
+// components/delivery/forms/PersonalInfoForm.tsx
+// Step 1 — personal details + vehicle info.
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Controller, useForm } from "react-hook-form";
 
 import AppInput from "@/components/common/AppInput";
-import AppText from "@/components/common/AppText";
-
-import DeliveryLayout from "../layout/DeliveryLayout";
 import FormSection from "../common/FormSection";
-import VehicleSelector from "../common/VehicleSelector";
 import InfoBanner from "../common/InfoBanner";
+import VehicleSelector from "../common/VehicleSelector";
+import DeliveryLayout from "../layout/DeliveryLayout";
 
 import {
-  personalInfoSchema,
-  PersonalInfoFormData,
-} from "./personalInfo.schema";
+    PersonalInfoFormData,
+    personalInfoSchema,
+} from "@/validations/delivery.validation";
 
 export default function PersonalInfoForm() {
   const { control, handleSubmit } = useForm<PersonalInfoFormData>({
     resolver: zodResolver(personalInfoSchema),
-
     defaultValues: {
       fullName: "",
       phone: "",
-      //   email: "",
-      city: "",
       vehicleType: "",
       vehicleNumber: "",
+      deliveryArea: "",
     },
   });
 
-  function onSubmit(data: PersonalInfoFormData) {
-    console.log(data);
-
-    router.push("/(delivery)/license-verification");
-  }
+  const onSubmit = (data: PersonalInfoFormData) => {
+    router.push({
+      pathname: "/(delivery)/license-verification",
+      params: {
+        fullName: data.fullName,
+        phone: data.phone,
+        vehicleType: data.vehicleType,
+        vehicleNumber: data.vehicleNumber,
+        deliveryArea: data.deliveryArea,
+      },
+    });
+  };
 
   return (
     <DeliveryLayout
-      title="Become a Delivery Partner"
-      subtitle="Complete your profile to start earning with MayBhojan."
+      title="Personal Info"
+      subtitle="Tell us about yourself and your vehicle. This is used for delivery assignment."
       currentStep={1}
       onContinue={handleSubmit(onSubmit)}
     >
-      {/* ---------------- Personal Details ---------------- */}
-
+      {/* Personal Details */}
       <FormSection
         title="Personal Details"
-        subtitle="Tell us who you are"
+        subtitle="Used for account setup and order dispatch"
         icon="person-outline"
       >
         <Controller
           control={control}
           name="fullName"
           render={({ field, fieldState }) => (
-            <>
-              <AppText variant="label" weight="bold">
-                Full Name
-              </AppText>
-
-              <AppInput
-                placeholder="Enter your full name"
-                leftIcon={
-                  <Ionicons name="person-outline" size={20} color="#8A8A8A" />
-                }
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-              />
-            </>
+            <AppInput
+              label="Full Name"
+              placeholder="As on your driving license"
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              autoCapitalize="words"
+              error={fieldState.error?.message}
+            />
           )}
         />
-
         <Controller
           control={control}
           name="phone"
           render={({ field, fieldState }) => (
-            <>
-              <AppText variant="label" weight="bold">
-                Mobile Number
-              </AppText>
-
-              <AppInput
-                placeholder="9876543210"
-                keyboardType="phone-pad"
-                leftIcon={
-                  <Ionicons name="call-outline" size={20} color="#8A8A8A" />
-                }
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-              />
-            </>
+            <AppInput
+              label="Mobile Number"
+              placeholder="+91 98765 43210"
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              keyboardType="phone-pad"
+              error={fieldState.error?.message}
+            />
           )}
         />
-
-        {/* <Controller
+        <Controller
           control={control}
-          name="email"
+          name="deliveryArea"
           render={({ field, fieldState }) => (
-            <>
-              <AppText variant="label" weight="bold">
-                Email Address
-              </AppText>
-
-              <AppInput
-                placeholder="example@gmail.com"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                leftIcon={
-                  <Ionicons name="mail-outline" size={20} color="#8A8A8A" />
-                }
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-              />
-            </>
+            <AppInput
+              label="Delivery Area"
+              placeholder="City or locality (e.g. Koregaon Park)"
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={fieldState.error?.message}
+            />
           )}
-        /> */}
+        />
       </FormSection>
 
-      {/* ---------------- Vehicle Details ---------------- */}
-
+      {/* Vehicle Details */}
       <FormSection
         title="Vehicle Details"
-        subtitle="Choose your delivery vehicle"
+        subtitle="Select your vehicle type"
         icon="bicycle-outline"
       >
         <Controller
@@ -136,76 +112,30 @@ export default function PersonalInfoForm() {
           render={({ field, fieldState }) => (
             <>
               <VehicleSelector value={field.value} onChange={field.onChange} />
-
               {fieldState.error && (
-                <AppText
-                  variant="caption"
-                  color="#DC2626"
-                  style={{ marginTop: 8 }}
-                >
-                  {fieldState.error.message}
-                </AppText>
+                <AppInput
+                  value=""
+                  onChangeText={() => {}}
+                  error={fieldState.error.message}
+                  style={{ height: 0, borderWidth: 0, padding: 0, margin: 0 }}
+                />
               )}
             </>
           )}
         />
-
         <Controller
           control={control}
           name="vehicleNumber"
           render={({ field, fieldState }) => (
-            <>
-              <AppText variant="label" weight="bold">
-                Vehicle Registration Number
-              </AppText>
-
-              <AppInput
-                placeholder="MH12AB1234"
-                autoCapitalize="characters"
-                leftIcon={
-                  <Ionicons
-                    name="car-sport-outline"
-                    size={20}
-                    color="#8A8A8A"
-                  />
-                }
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-              />
-            </>
-          )}
-        />
-      </FormSection>
-
-      {/* ---------------- Delivery Area ---------------- */}
-
-      <FormSection
-        title="Delivery Area"
-        subtitle="Where will you deliver?"
-        icon="location-outline"
-      >
-        <Controller
-          control={control}
-          name="city"
-          render={({ field, fieldState }) => (
-            <>
-              <AppText variant="label" weight="bold">
-                City
-              </AppText>
-
-              <AppInput
-                placeholder="Pune"
-                leftIcon={
-                  <Ionicons name="location-outline" size={20} color="#8A8A8A" />
-                }
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                error={fieldState.error?.message}
-              />
-            </>
+            <AppInput
+              label="Vehicle Registration Number"
+              placeholder="e.g. MH12AB1234"
+              value={field.value}
+              onChangeText={(t) => field.onChange(t.toUpperCase())}
+              onBlur={field.onBlur}
+              autoCapitalize="characters"
+              error={fieldState.error?.message}
+            />
           )}
         />
       </FormSection>

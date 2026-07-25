@@ -1,6 +1,7 @@
-import { StyleSheet, View } from "react-native";
+// components/homemaker/layout/StickyFooter.tsx
 
 import AppButton from "@/components/common/AppButton";
+import { StyleSheet, View } from "react-native";
 
 interface Props {
   onContinue: () => void;
@@ -9,30 +10,26 @@ interface Props {
   disabled?: boolean;
 }
 
-export default function StickyFooter({
-  onContinue,
-  onSaveDraft,
-  loading,
-  disabled,
-}: Props) {
+export default function StickyFooter({ onContinue, onSaveDraft, loading, disabled }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.row}>
+        {onSaveDraft && (
+          <AppButton
+            title="Save Draft"
+            variant="text"
+            fullWidth={false}
+            onPress={onSaveDraft}
+            style={styles.draft}
+          />
+        )}
         <AppButton
-          title="Save Draft"
-          variant="text"
-          fullWidth={false}
-          onPress={onSaveDraft}
-          style={styles.draftButton}
-        />
-
-        <AppButton
-          title="Save & Continue"
+          title="Save & Continue →"
           variant="primary"
           loading={loading}
           disabled={disabled}
           onPress={onContinue}
-          style={styles.continueButton}
+          style={onSaveDraft ? styles.continueWithDraft : styles.continueFull}
         />
       </View>
     </View>
@@ -42,39 +39,29 @@ export default function StickyFooter({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FFFFFF",
-
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: -4,
-    },
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 24,
+    paddingTop: 18,
+    paddingBottom: 28,
+    shadowColor: "#7C3A00",
+    shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.08,
-    shadowRadius: 12,
-
-    elevation: 15,
+    shadowRadius: 16,
+    elevation: 16,
   },
-
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 12,
   },
-
-  draftButton: {
+  draft: {
     flex: 1,
-    backgroundColor: "transparent",
-    borderWidth: 0,
   },
-
-  continueButton: {
+  continueWithDraft: {
     flex: 2,
-    borderRadius: 16,
+  },
+  continueFull: {
+    flex: 1,
   },
 });

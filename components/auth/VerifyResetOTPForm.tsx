@@ -1,119 +1,103 @@
-import { View, Pressable } from "react-native";
-import { router } from "expo-router";
+// components/auth/VerifyResetOTPForm.tsx
+// Any 6-digit OTP passes (mock). Carries email forward to create-new-password.
+
 import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppText from "@/components/common/AppText";
-
-import OTPInput from "@/components/auth/OTPInput";
-import ResendTimer from "@/components/auth/ResendTimer";
+import OTPInput from "./OTPInput";
+import ResendTimer from "./ResendTimer";
 
 export default function VerifyResetOTPForm() {
+  const { email } = useLocalSearchParams<{ email: string }>();
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+
   const handleVerify = () => {
-    router.push("/(auth)/create-new-password");
+    setError("");
+    if (otp.length !== 6) {
+      setError("Please enter the 6-digit code.");
+      return;
+    }
+    // Mock: any 6 digits pass
+    router.push({
+      pathname: "/(auth)/create-new-password",
+      params: { email },
+    });
   };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        paddingHorizontal: 24,
-        paddingTop: 18,
-      }}
-    >
-      <Pressable
-        onPress={() => router.back()}
-        style={{
-          width: 42,
-          height: 42,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Ionicons name="arrow-back" size={24} color="#111827" />
+    <View style={styles.container}>
+      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Ionicons name="arrow-back" size={22} color="#1C0A00" />
       </Pressable>
 
-      <View
-        style={{
-          alignSelf: "center",
-          marginTop: 36,
-          width: 100,
-          height: 100,
-          borderRadius: 50,
-          backgroundColor: "#FFF4EF",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Ionicons name="shield-checkmark-outline" size={46} color="#FF6B35" />
+      <View style={styles.iconWrap}>
+        <Ionicons name="shield-checkmark-outline" size={38} color="#F28C28" />
       </View>
 
-      <AppText
-        variant="h1"
-        align="center"
-        style={{
-          marginTop: 30,
-        }}
-      >
+      <AppText variant="h2" weight="bold" align="center" color="#1C0A00" style={styles.title}>
         Verify OTP
       </AppText>
-
-      <AppText
-        variant="body"
-        align="center"
-        color="#6B7280"
-        style={{
-          marginTop: 12,
-          lineHeight: 24,
-          marginBottom: 40,
-          paddingHorizontal: 16,
-        }}
-      >
-        Enter the 6-digit verification code sent to your email address.
+      <AppText variant="body" align="center" color="#6B7280" style={styles.subtitle}>
+        Enter the 6-digit code sent to
       </AppText>
+      {email ? (
+        <AppText variant="body" weight="bold" align="center" color="#1C0A00" style={{ marginBottom: 28 }}>
+          {email}
+        </AppText>
+      ) : null}
 
-      <OTPInput />
+      <OTPInput length={6} onComplete={(v) => { setOtp(v); setError(""); }} />
 
-      <View
-        style={{
-          marginTop: 28,
-          alignItems: "center",
-        }}
-      >
-        <ResendTimer />
-      </View>
+      {error ? (
+        <AppText variant="caption" color="#EF4444" style={styles.error}>{error}</AppText>
+      ) : null}
 
       <AppButton
-        title="Verify OTP"
-        style={{
-          marginTop: 38,
-          height: 56,
-          borderRadius: 18,
-        }}
+        title="Verify Code"
+        disabled={otp.length !== 6}
+        style={styles.btn}
         onPress={handleVerify}
       />
 
-      <View
-        style={{
-          marginTop: 30,
-          flexDirection: "row",
-          justifyContent: "center",
-        }}
-      >
-        <AppText color="#6B7280">Didn't receive the code?</AppText>
-
-        <Pressable>
-          <AppText
-            style={{
-              color: "#FF6B35",
-              fontWeight: "700",
-              marginLeft: 6,
-            }}
-          >
-            Resend
-          </AppText>
-        </Pressable>
-      </View>
+      <ResendTimer />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 20,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#F3EDE8",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  iconWrap: {
+    width: 90,
+    height: 90,
+    borderRadius: 28,
+    backgroundColor: "#FFF5EB",
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "center",
+    marginTop: 36,
+    marginBottom: 28,
+    borderWidth: 1,
+    borderColor: "#FFD9AC",
+  },
+  title: { marginBottom: 10 },
+  subtitle: { lineHeight: 24 },
+  error: { textAlign: "center", marginTop: 10 },
+  btn: { marginTop: 28 },
+});
