@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
@@ -18,6 +18,7 @@ import AppText from "@/components/common/AppText";
 import { findByApplicant } from "@/store/applicationRegistry";
 import { useAuth } from "@/store/auth.store";
 import { validateCredentials } from "@/store/userRegistry";
+import { seedCustomer, seedDelivery, seedHomemaker } from "@/utils/devSeeder";
 import { LoginFormData, LoginSchema } from "@/validations/auth.validation";
 
 // Determine where to send a homemaker after login based on their application
@@ -196,6 +197,106 @@ export default function LoginForm() {
         style={{ marginTop: 28 }}
         onPress={handleSubmit(onSubmit)}
       />
+
+      {/* ── DEV SHORTCUTS (remove before production) ── */}
+      <View style={devStyles.container}>
+        <View style={devStyles.labelRow}>
+          <View style={devStyles.line} />
+          <AppText variant="caption" color="#9CA3AF" style={devStyles.labelText}>
+            DEV SHORTCUTS
+          </AppText>
+          <View style={devStyles.line} />
+        </View>
+        <View style={devStyles.btnRow}>
+          <Pressable
+            style={[devStyles.btn, { backgroundColor: "#FFF2ED", borderColor: "#FFD9AC" }]}
+            onPress={() => {
+              const seed = seedCustomer();
+              login({ id: seed.id, name: "Anjali Mehta", email: seed.email, phone: "+91 9876500001", role: "CUSTOMER", verificationStatus: "APPROVED" });
+              router.replace("/(customer)" as any);
+            }}
+          >
+            <Ionicons name="person-outline" size={14} color="#FF6B35" />
+            <AppText variant="caption" weight="bold" color="#FF6B35" style={{ marginLeft: 4 }}>
+              Customer
+            </AppText>
+          </Pressable>
+
+          <Pressable
+            style={[devStyles.btn, { backgroundColor: "#FFF2ED", borderColor: "#FFD9AC" }]}
+            onPress={() => {
+              const seed = seedHomemaker();
+              login({ id: seed.id, name: "Priya Sharma", email: seed.email, phone: "+91 9876543210", role: "HOMEMAKER", verificationStatus: "APPROVED" });
+              router.replace("/(homemaker)" as any);
+            }}
+          >
+            <Ionicons name="storefront-outline" size={14} color="#F28C28" />
+            <AppText variant="caption" weight="bold" color="#B35A00" style={{ marginLeft: 4 }}>
+              Homemaker
+            </AppText>
+          </Pressable>
+
+          <Pressable
+            style={[devStyles.btn, { backgroundColor: "#EFF6FF", borderColor: "#BFDBFE" }]}
+            onPress={() => {
+              const seed = seedDelivery();
+              login({ id: seed.id, name: "Rahul Singh", email: seed.email, phone: "+91 9999988888", role: "DELIVERY", verificationStatus: "APPROVED" });
+              router.replace("/(delivery)" as any);
+            }}
+          >
+            <Ionicons name="bicycle-outline" size={14} color="#3B82F6" />
+            <AppText variant="caption" weight="bold" color="#1D4ED8" style={{ marginLeft: 4 }}>
+              Delivery
+            </AppText>
+          </Pressable>
+
+          <Pressable
+            style={[devStyles.btn, { backgroundColor: "#F0FDF4", borderColor: "#BBF7D0" }]}
+            onPress={() => {
+              login({ id: "ADMIN001", name: "Admin", email: "admin@gmail.com", role: "ADMIN", verificationStatus: "APPROVED" });
+              router.replace("/(admin)" as any);
+            }}
+          >
+            <Ionicons name="shield-outline" size={14} color="#16A34A" />
+            <AppText variant="caption" weight="bold" color="#15803D" style={{ marginLeft: 4 }}>
+              Admin
+            </AppText>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
+
+const devStyles = StyleSheet.create({
+  container: {
+    marginTop: 32,
+  },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#E5E7EB",
+  },
+  labelText: {
+    marginHorizontal: 10,
+    letterSpacing: 0.8,
+  },
+  btnRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  btn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+});

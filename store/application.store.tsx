@@ -126,9 +126,10 @@ export function ApplicationProvider({ children }: { children: ReactNode }) {
 
   // Subscribe to external registry events (e.g. from another screen/tab)
   useEffect(() => {
-    return registryEvents.subscribe(() => {
+    const unsub = registryEvents.subscribe(() => {
       dispatch({ type: "SYNC" });
     });
+    return () => { unsub(); };
   }, []);
 
   const sync = useCallback(() => dispatch({ type: "SYNC" }), []);
