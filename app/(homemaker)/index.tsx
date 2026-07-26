@@ -167,9 +167,11 @@ export default function HomemakerHome() {
             style={styles.pendingAlert}
             onPress={() => router.replace("/(homemaker)/orders" as any)}
           >
-            <View style={styles.pendingDot} />
+            <View style={styles.pendingPulse}>
+              <View style={styles.pendingDot} />
+            </View>
             <AppText variant="label" weight="bold" color="#B35A00" style={{ flex: 1 }}>
-              {pending} new order{pending > 1 ? "s" : ""} waiting for your response
+              🔔 {pending} new order{pending > 1 ? "s" : ""} waiting — tap to respond!
             </AppText>
             <MaterialCommunityIcons name="chevron-right" size={18} color="#F28C28" />
           </Pressable>
@@ -364,8 +366,12 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF5EB", borderRadius: 14, padding: 14,
     borderWidth: 1, borderColor: "#FFD9AC", marginBottom: 20, gap: 10,
   },
-  pendingDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: "#F59E0B" },
-
+  pendingPulse: {
+    width: 22, height: 22, borderRadius: 11,
+    backgroundColor: "#FFDABD",
+    justifyContent: "center", alignItems: "center",
+  },
+  pendingDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "#F59E0B" },
   sectionTitle: { marginBottom: 12 },
   sectionRow: {
     flexDirection: "row", justifyContent: "space-between",

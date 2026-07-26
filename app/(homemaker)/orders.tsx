@@ -12,8 +12,12 @@ import HomemakerBottomBar from "@/components/homemaker/layout/HomemakerBottomBar
 import { findByApplicant } from "@/store/applicationRegistry";
 import { useAuth } from "@/store/auth.store";
 import {
+    acceptOrder,
     getOrdersByKitchen,
+    markPreparing,
+    markReady,
     orderEvents,
+    rejectOrder,
     type Order,
     type OrderStatus,
 } from "@/store/orderRegistry";
@@ -46,15 +50,24 @@ const STATUS_COLOR: Record<OrderStatus, { bg: string; text: string }> = {
 
 function OrderCard({ order }: { order: Order }) {
   const sc = STATUS_COLOR[order.status];
+  const [acting, setAct] = useState(false);
+
+  const run = (fn: () => void) => {
+    setAct(true);
+    fn();
+    setAct(false);
+  };
+
   return (
     <View style={oc.card}>
+      {/* ── top: id + status + time ── */}
       <View style={oc.topRow}>
         <View style={oc.idBadge}>
           <AppText variant="caption" weight="bold" color="#F28C28">#{order.id.slice(-5)}</AppText>
         </View>
         <View style={[oc.statusBadge, { backgroundColor: sc.bg }]}>
           <AppText variant="caption" weight="bold" color={sc.text}>
-            {order.status.charAt(0) + order.status.slice(1).toLowerCase()}
+            {order.status.charAt(0) + order.status.slice(1).toLowerCase().replace(/_/g, " ")}
           </AppText>
         </View>
         <AppText variant="caption" color="#9CA3AF" style={oc.time}>{order.createdAt}</AppText>
@@ -62,6 +75,7 @@ function OrderCard({ order }: { order: Order }) {
 
       <View style={oc.divider} />
 
+      {/* ── items ── */}
       <View style={oc.itemsList}>
         {order.items.map((item, i) => (
           <View key={i} style={oc.itemRow}>
@@ -74,16 +88,107 @@ function OrderCard({ order }: { order: Order }) {
         ))}
       </View>
 
+      {/* ── customer + total ── */}
       <View style={oc.footer}>
         <View>
           <AppText variant="caption" color="#9CA3AF">Customer</AppText>
           <AppText variant="label" weight="bold" color="#1C0A00">{order.customerName}</AppText>
+          {order.customerPhone ? (
+            <AppText variant="caption" color="#9CA3AF">{order.customerPhone}</AppText>
+          ) : null}
+          {order.address ? (
+            <AppText variant="caption" color="#9CA3AF" numberOfLines={1} style={{ maxWidth: 180 }}>
+              📍 {order.address}
+            </AppText>
+          ) : null}
+          {order.note ? (
+            <AppText variant="caption" color="#B35A00">📝 {order.note}</AppText>
+          ) : null}
         </View>
         <View style={oc.totalBox}>
           <AppText variant="caption" color="#9CA3AF">Total</AppText>
           <AppText variant="title" weight="bold" color="#F28C28">₹{order.total}</AppText>
         </View>
       </View>
+
+      {/* ── delivery partner info ── */}
+      {order.status === "OUT_FOR_DELIVERY" && order.deliveryPartnerId && (
+        <View style={oc.deliveryInfo}>
+          <MaterialCommunityIcons name="bicycle" size={15} color="#3B82F6" />
+          <View style={{ flex: 1, marginLeft: 8 }}>
+            <AppText variant="caption" weight="bold" color="#1D4ED8">
+              Delivery: {order.deliveryPartnerName ?? "Assigned"}
+            </AppText>
+            <AppText variant="caption" color="#6B7280" style={{ marginTop: 1 }}>
+              Order is on the way to customer
+            </AppText>
+          </View>
+          <View style={oc.onTheWayBadge}>
+            <AppText variant="caption" weight="bold" color="#3B82F6">On the Way</AppText>
+          </View>
+        </View>
+      )}
+
+      {/* ── action buttons based on status ── */}
+      {order.status === "PENDING" && (
+        <View style={oc.actionRow}>
+          <Pressable
+            style={[oc.actionBtn, oc.rejectBtn]}
+            onPress={() => run(() => rejectOrder(order.id))}
+            disabled={acting}
+          >
+            <MaterialCommunityIcons name="close" size={16} color="#DC2626" />
+            <AppText variant="bodySmall" weight="bold" color="#DC2626" style={{ marginLeft: 5 }}>
+              Reject
+            </AppText>
+          </Pressable>
+          <Pressable
+            style={[oc.actionBtn, oc.acceptBtn]}
+            onPress={() => run(() => acceptOrder(order.id))}
+            disabled={acting}
+          >
+            <MaterialCommunityIcons name="check" size={16} color="#16A34A" />
+            <AppText variant="bodySmall" weight="bold" color="#16A34A" style={{ marginLeft: 5 }}>
+              Accept Order
+            </AppText>
+          </Pressable>
+        </View>
+      )}
+
+      {order.status === "ACCEPTED" && (
+        <Pressable
+          style={oc.singleAction}
+          onPress={() => run(() => markPreparing(order.id))}
+          disabled={acting}
+        >
+          <MaterialCommunityIcons name="chef-hat" size={16} color="#7C3AED" />
+          <AppText variant="bodySmall" weight="bold" color="#7C3AED" style={{ marginLeft: 6 }}>
+            Start Preparing
+          </AppText>
+        </Pressable>
+      )}
+
+      {order.status === "PREPARING" && (
+        <Pressable
+          style={[oc.singleAction, oc.readyAction]}
+          onPress={() => run(() => markReady(order.id))}
+          disabled={acting}
+        >
+          <MaterialCommunityIcons name="package-variant-closed" size={16} color="#F28C28" />
+          <AppText variant="bodySmall" weight="bold" color="#F28C28" style={{ marginLeft: 6 }}>
+            Mark Ready for Pickup
+          </AppText>
+        </Pressable>
+      )}
+
+      {order.status === "READY" && (
+        <View style={oc.waitingRow}>
+          <MaterialCommunityIcons name="clock-outline" size={15} color="#D97706" />
+          <AppText variant="caption" color="#D97706" style={{ marginLeft: 6 }}>
+            Waiting for a delivery partner to accept…
+          </AppText>
+        </View>
+      )}
     </View>
   );
 }
@@ -93,28 +198,31 @@ const oc = StyleSheet.create({
     backgroundColor: "#FFFFFF", borderRadius: 20, marginBottom: 14,
     borderWidth: 1, borderColor: "#F0EBE3",
     shadowColor: "#C47020", shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06, shadowRadius: 8, elevation: 2,
-    overflow: "hidden",
+    shadowOpacity: 0.06, shadowRadius: 8, elevation: 2, overflow: "hidden",
   },
-  topRow: { flexDirection: "row", alignItems: "center", padding: 14, gap: 8 },
-  idBadge: {
-    backgroundColor: "#FFF5EB", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10,
-  },
+  topRow:      { flexDirection: "row", alignItems: "center", padding: 14, gap: 8 },
+  idBadge:     { backgroundColor: "#FFF5EB", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
-  time: { marginLeft: "auto" },
-  divider: { height: 1, backgroundColor: "#F8F4F0" },
-  itemsList: { padding: 14, gap: 8 },
-  itemRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  qty: {
-    width: 28, height: 28, borderRadius: 8,
-    backgroundColor: "#FFF5EB", justifyContent: "center", alignItems: "center",
-  },
-  footer: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    paddingHorizontal: 14, paddingVertical: 12,
-    backgroundColor: "#FAFAF9", borderTopWidth: 1, borderTopColor: "#F8F4F0",
-  },
-  totalBox: { alignItems: "flex-end" },
+  time:        { marginLeft: "auto" },
+  divider:     { height: 1, backgroundColor: "#F8F4F0" },
+  itemsList:   { padding: 14, gap: 8 },
+  itemRow:     { flexDirection: "row", alignItems: "center", gap: 10 },
+  qty:         { width: 28, height: 28, borderRadius: 8, backgroundColor: "#FFF5EB", justifyContent: "center", alignItems: "center" },
+  footer:      { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: "#FAFAF9", borderTopWidth: 1, borderTopColor: "#F8F4F0" },
+  totalBox:    { alignItems: "flex-end" },
+
+  // delivery partner
+  deliveryInfo:  { flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 10, backgroundColor: "#EFF6FF", borderTopWidth: 1, borderTopColor: "#DBEAFE" },
+  onTheWayBadge: { backgroundColor: "#DBEAFE", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+
+  // action buttons
+  actionRow:    { flexDirection: "row", gap: 10, padding: 14, borderTopWidth: 1, borderTopColor: "#F8F4F0" },
+  actionBtn:    { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", paddingVertical: 12, borderRadius: 14, borderWidth: 1.5 },
+  rejectBtn:    { borderColor: "#FECACA", backgroundColor: "#FEF2F2" },
+  acceptBtn:    { borderColor: "#BBF7D0", backgroundColor: "#F0FDF4" },
+  singleAction: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginHorizontal: 14, marginBottom: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1.5, borderColor: "#DDD6FE", backgroundColor: "#F5F3FF" },
+  readyAction:  { borderColor: "#FFD9AC", backgroundColor: "#FFF5EB" },
+  waitingRow:   { flexDirection: "row", alignItems: "center", marginHorizontal: 14, marginBottom: 14, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: "#FFFBEB", borderRadius: 12, borderWidth: 1, borderColor: "#FDE68A" },
 });
 
 // ── Main ───────────────────────────────────────────────────────────────────
