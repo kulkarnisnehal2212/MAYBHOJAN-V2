@@ -1,17 +1,41 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View, Pressable } from "react-native";
 import { router } from "expo-router";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
 import AppText from "@/components/common/AppText";
 
+import {
+  RegisterSchema,
+  RegisterFormData,
+} from "@/validations/auth.validation";
+
 export default function CustomerRegister() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [password, setPassword] = useState("");
-  const [accepted, setAccepted] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { isSubmitting },
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(RegisterSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      password: "",
+      accepted: false,
+    },
+  });
+
+  const accepted = watch("accepted");
+
+  const onSubmit = (data: RegisterFormData) => {
+    console.log(data);
+    router.push("/(auth)/verify-email");
+  };
 
   return (
     <View>
@@ -23,52 +47,81 @@ export default function CustomerRegister() {
         variant="body"
         align="center"
         color="#6B7280"
-        style={{
-          marginTop: 8,
-          marginBottom: 30,
-        }}
+        style={{ marginTop: 8, marginBottom: 30 }}
       >
         Join our community of home-food lovers.
       </AppText>
 
-      <AppInput
-        label="Full Name"
-        placeholder="Asha Sharma"
-        value={name}
-        onChangeText={setName}
+      <Controller
+        control={control}
+        name="fullName"
+        render={({ field, fieldState }) => (
+          <AppInput
+            label="Full Name"
+            placeholder="Asha Sharma"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
       />
 
-      <AppInput
-        label="Email"
-        placeholder="asha@example.com"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
+      <Controller
+        control={control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <AppInput
+            label="Email"
+            placeholder="asha@example.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
       />
 
-      <AppInput
-        label="Mobile Number"
-        placeholder="+91 98765 43210"
-        keyboardType="phone-pad"
-        value={mobile}
-        onChangeText={setMobile}
+      <Controller
+        control={control}
+        name="phone"
+        render={({ field, fieldState }) => (
+          <AppInput
+            label="Mobile Number"
+            placeholder="+91 98765 43210"
+            keyboardType="phone-pad"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
       />
 
-      <AppInput
-        label="Create Password"
-        placeholder="••••••••"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
+      <Controller
+        control={control}
+        name="password"
+        render={({ field, fieldState }) => (
+          <AppInput
+            label="Create Password"
+            placeholder="••••••••"
+            secureTextEntry
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            error={fieldState.error?.message}
+          />
+        )}
       />
 
       <Pressable
-        onPress={() => setAccepted(!accepted)}
+        onPress={() => setValue("accepted", !accepted)}
         style={{
           flexDirection: "row",
-          marginTop: 12,
           alignItems: "center",
+          marginTop: 12,
         }}
       >
         <View
@@ -103,11 +156,10 @@ export default function CustomerRegister() {
 
       <AppButton
         title="Create Account"
+        loading={isSubmitting}
         disabled={!accepted}
-        style={{
-          marginTop: 30,
-        }}
-        onPress={() => router.push("/(auth)/verify-email")}
+        style={{ marginTop: 30 }}
+        onPress={handleSubmit(onSubmit)}
       />
     </View>
   );
