@@ -133,15 +133,33 @@ function OrderCard({ order }: { order: Order }) {
 
       <View style={oc.divider} />
 
-      {/* Total + timeline toggle */}
+      {/* Total + delivery partner */}
       <View style={oc.footer}>
         <AppText variant="label" weight="bold" color="#FF6B35">₹{order.total}</AppText>
-        {order.deliveryPartnerName && (
-          <AppText variant="caption" color="#9CA3AF">
-            Delivery: {order.deliveryPartnerName}
-          </AppText>
+        {order.status === "OUT_FOR_DELIVERY" && order.deliveryPartnerName && (
+          <View style={oc.partnerPill}>
+            <MaterialCommunityIcons name="bicycle" size={13} color="#3B82F6" />
+            <AppText variant="caption" weight="bold" color="#1D4ED8" style={{ marginLeft: 5 }}>
+              {order.deliveryPartnerName} · On the Way
+            </AppText>
+          </View>
         )}
       </View>
+
+      {/* Delivery partner contact card */}
+      {order.status === "OUT_FOR_DELIVERY" && order.deliveryPartnerName && (
+        <View style={oc.deliveryCard}>
+          <View style={oc.deliveryLeft}>
+            <View style={oc.deliveryAvatar}>
+              <MaterialCommunityIcons name="bicycle" size={18} color="#FFFFFF" />
+            </View>
+            <View>
+              <AppText variant="label" weight="bold" color="#1C0A00">{order.deliveryPartnerName}</AppText>
+              <AppText variant="caption" color="#6B7280" style={{ marginTop: 2 }}>Delivery Partner · En route to you</AppText>
+            </View>
+          </View>
+        </View>
+      )}
 
       {/* Timeline for active orders */}
       {isActive && (
@@ -178,11 +196,16 @@ const oc = StyleSheet.create({
   kitchenRow: { flexDirection: "row", alignItems: "center", marginBottom: 4 },
   itemRow: { flexDirection: "row", justifyContent: "space-between" },
   addressRow: { flexDirection: "row", alignItems: "center", marginTop: 4 },
-  footer: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+  footer:     { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: "#FAFAF9" },
+  partnerPill:{ flexDirection: "row", alignItems: "center", backgroundColor: "#EFF6FF", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, borderWidth: 1, borderColor: "#BFDBFE" },
+  deliveryCard: {
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingHorizontal: 14, paddingVertical: 12,
-    backgroundColor: "#FAFAF9",
+    backgroundColor: "#EFF6FF",
+    borderTopWidth: 1, borderTopColor: "#DBEAFE",
   },
+  deliveryLeft:  { flexDirection: "row", alignItems: "center", gap: 12 },
+  deliveryAvatar:{ width: 36, height: 36, borderRadius: 11, backgroundColor: "#3B82F6", justifyContent: "center", alignItems: "center" },
   timeline: { paddingHorizontal: 14, paddingTop: 4, paddingBottom: 10 },
   cancelBtn: {
     alignItems: "center", paddingVertical: 12,

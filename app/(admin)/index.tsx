@@ -2,7 +2,7 @@
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     Pressable,
     RefreshControl,
@@ -18,6 +18,7 @@ import AppText from "@/components/common/AppText";
 import { useApplicationStore } from "@/store/application.store";
 import { registry } from "@/store/applicationRegistry";
 import { useAuth } from "@/store/auth.store";
+import { orderEvents, orderRegistry } from "@/store/orderRegistry";
 import { userRegistry } from "@/store/userRegistry";
 
 // ── stat card ──────────────────────────────────────────────────────────────
@@ -60,6 +61,31 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const { applications, sync } = useApplicationStore();
   const [showDebug, setShowDebug] = useState(false);
+  const [orderTick, setOrderTick] = useState(0);
+
+  // Subscribe to order changes so the stats update in real time
+  useEffect(() => {
+    const unsub = orderEvents.subscribe(() => setOrderTick((t) => t + 1));
+    return () => { unsub(); };
+  }, []);
+
+  // Live order counts from orderRegistry
+  const preparingCount = useMemo(
+    () => orderRegistry.filter((o) => o.status === "PREPARING").length,
+    [orderTick],
+  );
+  const readyCount = useMemo(
+    () => orderRegistry.filter((o) => o.status === "READY" || o.status === "OUT_FOR_DELIVERY").length,
+    [orderTick],
+  );
+  const deliveredCount = useMemo(
+    () => orderRegistry.filter((o) => o.status === "DELIVERED").length,
+    [orderTick],
+  );
+  const totalOrderCount = useMemo(
+    () => orderRegistry.filter((o) => o.status !== "CANCELLED").length,
+    [orderTick],
+  );
 
   const pendingHomemakers = useMemo(
     () => applications.filter(
@@ -217,13 +243,13 @@ export default function AdminDashboard() {
           />
         </View>
 
-        {/* ── Orders placeholder ── */}
+        {/* ── Orders (live from orderRegistry) ── */}
         <SectionHeader title="Today's Orders" />
         <View style={styles.ordersRow}>
           {[
-            { label: "Preparing", value: 0, icon: "chef-hat", color: "#F59E0B", bg: "#FFFBEB" },
-            { label: "Ready",     value: 0, icon: "package-variant", color: "#3B82F6", bg: "#EFF6FF" },
-            { label: "Delivered", value: 0, icon: "check-circle-outline", color: "#22C55E", bg: "#F0FDF4" },
+            { label: "Preparing",      value: preparingCount,  icon: "chef-hat",             color: "#F59E0B", bg: "#FFFBEB" },
+            { label: "Ready / On Way", value: readyCount,      icon: "package-variant",       color: "#3B82F6", bg: "#EFF6FF" },
+            { label: "Delivered",      value: deliveredCount,  icon: "check-circle-outline",  color: "#22C55E", bg: "#F0FDF4" },
           ].map((s) => (
             <View key={s.label} style={styles.orderCard}>
               <View style={[styles.orderIcon, { backgroundColor: s.bg }]}>
@@ -236,6 +262,16 @@ export default function AdminDashboard() {
             </View>
           ))}
         </View>
+
+        {/* ── Total orders banner ── */}
+        {totalOrderCount > 0 && (
+          <View style={styles.ordersBanner}>
+            <MaterialCommunityIcons name="receipt-text-outline" size={16} color="#6B7280" />
+            <AppText variant="caption" color="#6B7280" style={{ marginLeft: 8 }}>
+              {totalOrderCount} order{totalOrderCount !== 1 ? "s" : ""} placed today across all kitchens
+            </AppText>
+          </View>
+        )}
 
         {/* ── Recent applications ── */}
         <SectionHeader
@@ -360,6 +396,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     marginBottom: 28,
+  },
+  ordersBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F9FAFB",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
   },
   orderCard: {
     flex: 1,
