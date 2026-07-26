@@ -5,7 +5,11 @@ import AppText from "@/components/common/AppText";
 
 const INITIAL_TIME = 30;
 
-export default function ResendTimer() {
+interface Props {
+  onResend?: () => void;
+}
+
+export default function ResendTimer({ onResend }: Props) {
   const [seconds, setSeconds] = useState(INITIAL_TIME);
 
   useEffect(() => {
@@ -19,9 +23,9 @@ export default function ResendTimer() {
   }, [seconds]);
 
   const handleResend = () => {
-    // TODO:
-    // Call your resend OTP API here
-
+    if (onResend) {
+      onResend();
+    }
     setSeconds(INITIAL_TIME);
   };
 

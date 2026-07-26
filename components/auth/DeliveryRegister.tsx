@@ -1,7 +1,3 @@
-// components/auth/DeliveryRegister.tsx
-// Registration form for delivery partners.
-// Collects name + email + phone + password → saves to userRegistry → OTP verify.
-
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
@@ -12,8 +8,8 @@ import { Alert, Pressable, StyleSheet, View } from "react-native";
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
 import AppText from "@/components/common/AppText";
+import authService from "@/services/auth.service";
 
-import { registerUser } from "@/store/userRegistry";
 import { RegisterSchema, RegisterFormData } from "@/validations/auth.validation";
 
 export default function DeliveryRegister() {
@@ -38,29 +34,21 @@ export default function DeliveryRegister() {
 
   const accepted = watch("accepted");
 
-  const onSubmit = (data: RegisterFormData) => {
+  const onSubmit = async (data: RegisterFormData) => {
     try {
-      registerUser({
-        name: data.fullName,
+      await authService.registerDeliveryPartner({
+        fullName: data.fullName,
         email: data.email,
         phone: data.phone,
         password: data.password,
-        role: "DELIVERY",
       });
 
       router.push({
         pathname: "/(auth)/verify-email",
-        params: { email: data.email, role: "delivery" },
+        params: { email: data.email, role: "delivery", password: data.password },
       });
     } catch (e: any) {
-      if (e?.message === "EMAIL_TAKEN") {
-        Alert.alert(
-          "Email Already Registered",
-          "An account with this email already exists. Please log in instead.",
-        );
-      } else {
-        Alert.alert("Registration Failed", "Please try again.");
-      }
+      Alert.alert("Registration Failed", e?.message || "Could not complete delivery partner registration.");
     }
   };
 
@@ -126,7 +114,7 @@ export default function DeliveryRegister() {
           render={({ field, fieldState }) => (
             <AppInput
               label="Mobile Number"
-              placeholder="+91 98765 43210"
+              placeholder="9876543210"
               keyboardType="phone-pad"
               value={field.value}
               onChangeText={field.onChange}

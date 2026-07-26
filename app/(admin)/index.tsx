@@ -2,7 +2,7 @@
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     Pressable,
     RefreshControl,
@@ -60,6 +60,10 @@ export default function AdminDashboard() {
   const { user } = useAuth();
   const { applications, sync } = useApplicationStore();
   const [showDebug, setShowDebug] = useState(false);
+
+  useEffect(() => {
+    sync();
+  }, [sync]);
 
   const pendingHomemakers = useMemo(
     () => applications.filter(

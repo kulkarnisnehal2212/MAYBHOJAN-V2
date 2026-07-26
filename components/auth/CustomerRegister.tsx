@@ -1,4 +1,4 @@
-import { View, Pressable } from "react-native";
+import { View, Pressable, Alert } from "react-native";
 import { router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
 import AppText from "@/components/common/AppText";
+import authService from "@/services/auth.service";
 
 import {
   RegisterSchema,
@@ -32,9 +33,22 @@ export default function CustomerRegister() {
 
   const accepted = watch("accepted");
 
-  const onSubmit = (data: RegisterFormData) => {
-    console.log(data);
-    router.push("/(auth)/verify-email");
+  const onSubmit = async (data: RegisterFormData) => {
+    try {
+      await authService.registerCustomer({
+        fullName: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        password: data.password,
+      });
+
+      router.push({
+        pathname: "/(auth)/verify-email",
+        params: { email: data.email, role: "customer", password: data.password },
+      });
+    } catch (e: any) {
+      Alert.alert("Registration Failed", e?.message || "Could not complete registration.");
+    }
   };
 
   return (
@@ -90,7 +104,7 @@ export default function CustomerRegister() {
         render={({ field, fieldState }) => (
           <AppInput
             label="Mobile Number"
-            placeholder="+91 98765 43210"
+            placeholder="9876543210"
             keyboardType="phone-pad"
             value={field.value}
             onChangeText={field.onChange}

@@ -1,21 +1,23 @@
 // store/auth.store.ts
-// Global in-memory auth state shared across the app.
-// No external library — plain React Context + useReducer.
-
 import React, {
   createContext,
   useContext,
   useReducer,
   ReactNode,
 } from "react";
+import authService from "@/services/auth.service";
 
-export type UserRole = "ADMIN" | "HOMEMAKER" | "DELIVERY" | "CUSTOMER" | null;
+export type UserRole = "ADMIN" | "HOMEMAKER" | "DELIVERY" | "DELIVERY_PARTNER" | "CUSTOMER" | null;
 
 export type VerificationStatus =
   | "NONE"
+  | "EMAIL_VERIFICATION_PENDING"
+  | "PROFILE_INCOMPLETE"
+  | "PROFILE_PENDING_APPROVAL"
   | "SUBMITTED"
   | "UNDER_REVIEW"
   | "APPROVED"
+  | "ACTIVE"
   | "REJECTED"
   | "CHANGES_REQUESTED";
 
@@ -93,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    authService.logout();
     dispatch({ type: "LOGOUT" });
   };
 

@@ -1,61 +1,17 @@
-// components/auth/LoginForm.tsx
-// Login handler:
-//   admin@gmail.com / Admin@123  → admin panel (hardcoded, no registration)
-//   All other roles              → looked up in userRegistry (registered by the user)
-// After successful login, routing is based on role + current application status.
-
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppInput from "@/components/common/AppInput";
 import AppText from "@/components/common/AppText";
 
-import { findByApplicant } from "@/store/applicationRegistry";
 import { useAuth } from "@/store/auth.store";
-import { validateCredentials } from "@/store/userRegistry";
+import authService from "@/services/auth.service";
 import { LoginFormData, LoginSchema } from "@/validations/auth.validation";
-
-// Determine where to send a homemaker after login based on their application
-function homemakerRoute(userId: string): string {
-  const app = findByApplicant(userId, "HOMEMAKER");
-  if (!app) return "/(homemaker)/business-info";
-  switch (app.status) {
-    case "APPROVED":
-      return "/(homemaker)";
-    case "SUBMITTED":
-    case "UNDER_REVIEW":
-    case "DOCUMENT_VERIFICATION":
-    case "CHANGES_REQUESTED":
-    case "REJECTED":
-      return "/(homemaker)/verification-status";
-    default:
-      return "/(homemaker)/business-info";
-  }
-}
-
-// Determine where to send a delivery partner after login
-function deliveryRoute(userId: string): string {
-  const app = findByApplicant(userId, "DELIVERY");
-  if (!app) return "/(delivery)/personal-info";
-  switch (app.status) {
-    case "APPROVED":
-      return "/(delivery)";
-    case "SUBMITTED":
-    case "UNDER_REVIEW":
-    case "DOCUMENT_VERIFICATION":
-    case "CHANGES_REQUESTED":
-      return "/(delivery)/verification-pending";
-    case "REJECTED":
-      return "/(delivery)/verification-rejected";
-    default:
-      return "/(delivery)/personal-info";
-  }
-}
 
 export default function LoginForm() {
   const { login } = useAuth();
@@ -73,64 +29,78 @@ export default function LoginForm() {
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    const { email, password } = data;
-
-    // ── Admin — hardcoded, no registration path ───────────────────────────
-    if (email === "admin@gmail.com" && password === "Admin@123") {
-      login({
-        id: "ADMIN001",
-        name: "Admin",
-        email,
-        role: "ADMIN",
-        verificationStatus: "APPROVED",
+    try {
+      const response = await authService.login({
+        email: data.email,
+        password: data.password,
       });
-      router.replace("/(admin)");
-      return;
-    }
 
-    // ── Homemaker / Delivery / Customer — look up in userRegistry ─────────
-    const registered = validateCredentials(email, password);
-
-    if (!registered) {
-      setError("email", { message: "Invalid email or password." });
-      setError("password", { message: " " }); // highlights field without duplicate msg
-      return;
-    }
-
-    // Build the app status from the registry so verificationStatus is accurate
-    let verificationStatus: "NONE" | "SUBMITTED" | "UNDER_REVIEW" | "APPROVED" | "REJECTED" | "CHANGES_REQUESTED" = "NONE";
-
-    if (registered.role === "HOMEMAKER" || registered.role === "DELIVERY") {
-      const appRole = registered.role as "HOMEMAKER" | "DELIVERY";
-      const app = findByApplicant(registered.id, appRole);
-      if (app) {
-        verificationStatus = app.status as typeof verificationStatus;
+      const user = response.data;
+      if (!user) {
+        throw new Error("Invalid response from server.");
       }
-    } else {
-      verificationStatus = "APPROVED"; // customers are always active
-    }
 
-    login({
-      id: registered.id,
-      name: registered.name,
-      email: registered.email,
-      phone: registered.phone,
-      role: registered.role,
-      verificationStatus,
-    });
+      login({
+        id: user.email,
+        name: user.fullName || "User",
+        email: user.email,
+        role: user.role === "DELIVERY_PARTNER" ? "DELIVERY" : (user.role as any),
+        verificationStatus: user.accountStatus as any,
+      });
 
-    // Route based on role
-    switch (registered.role) {
-      case "HOMEMAKER":
-        router.replace(homemakerRoute(registered.id) as any);
-        break;
-      case "DELIVERY":
-        router.replace(deliveryRoute(registered.id) as any);
-        break;
-      case "CUSTOMER":
-      default:
+      // Route based on role & account status
+      if (user.role === "ADMIN") {
+        router.replace("/(admin)");
+        return;
+      }
+
+      if (user.role === "CUSTOMER") {
         router.replace("/(customer)");
-        break;
+        return;
+      }
+
+      if (user.role === "HOMEMAKER") {
+        switch (user.accountStatus) {
+          case "PROFILE_INCOMPLETE":
+            router.replace("/(homemaker)/business-info");
+            break;
+          case "PROFILE_PENDING_APPROVAL":
+          case "REJECTED":
+            router.replace("/(homemaker)/verification-status");
+            break;
+          case "ACTIVE":
+          case "APPROVED":
+          default:
+            router.replace("/(homemaker)");
+            break;
+        }
+        return;
+      }
+
+      if (user.role === "DELIVERY_PARTNER" || (user.role as string) === "DELIVERY") {
+        switch (user.accountStatus) {
+          case "PROFILE_INCOMPLETE":
+            router.replace("/(delivery)/personal-info");
+            break;
+          case "PROFILE_PENDING_APPROVAL":
+            router.replace("/(delivery)/verification-pending");
+            break;
+          case "REJECTED":
+            router.replace("/(delivery)/verification-rejected");
+            break;
+          case "ACTIVE":
+          case "APPROVED":
+          default:
+            router.replace("/(delivery)");
+            break;
+        }
+        return;
+      }
+
+      router.replace("/(customer)");
+    } catch (err: any) {
+      setError("email", { message: err?.message || "Invalid email or password." });
+      setError("password", { message: " " });
     }
   };
 

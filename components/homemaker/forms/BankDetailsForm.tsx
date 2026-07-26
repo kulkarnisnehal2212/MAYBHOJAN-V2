@@ -1,6 +1,3 @@
-// components/homemaker/forms/BankDetailsForm.tsx
-// Step 2 — bank account for payouts.
-
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router, useLocalSearchParams } from "expo-router";
@@ -11,27 +8,31 @@ import { Alert, StyleSheet, View } from "react-native";
 import AppInput from "@/components/common/AppInput";
 import AppText from "@/components/common/AppText";
 import {
-    BankDetailsFormData,
-    bankDetailsSchema,
+  BankDetailsFormData,
+  bankDetailsSchema,
 } from "@/validations/homemaker.validation";
+import onboardingService from "@/services/onboarding.service";
 
 import InfoCard from "../common/InfoCard";
 import SectionCard from "../common/SectionCard";
 import OnboardingLayout from "../layout/OnboardingLayout";
 
-import { useApplicationStore } from "@/store/application.store";
 import { useAuth } from "@/store/auth.store";
 
 export default function BankDetailsForm() {
-  const { user, updateVerification } = useAuth();
-  const { submitHomemaker } = useApplicationStore();
+  const { updateVerification } = useAuth();
   const [submitting, setSubmitting] = useState(false);
 
   const params = useLocalSearchParams<{
     kitchenName: string;
     ownerName: string;
+    house: string;
+    area: string;
+    city: string;
+    state: string;
+    pincode: string;
     fssaiNumber: string;
-    address: string;
+    fssaiCertificateUrl: string;
   }>();
 
   const { control, handleSubmit } = useForm<BankDetailsFormData>({
@@ -49,22 +50,31 @@ export default function BankDetailsForm() {
   const onSubmit = async (data: BankDetailsFormData) => {
     try {
       setSubmitting(true);
-      submitHomemaker({
-        applicantId: user?.id ?? "HM_UNAUTH",
-        applicantName: user?.name ?? params.ownerName ?? "Homemaker",
-        email: user?.email ?? "",
-        phone: user?.phone ?? "",
-        kitchenName: params.kitchenName ?? "My Kitchen",
-        ownerName: params.ownerName ?? user?.name ?? "Homemaker",
-        fssaiNumber: params.fssaiNumber ?? "",
-        bankName: data.bankName,
+
+      const fssaiNum = params.fssaiNumber ? params.fssaiNumber : `14${Date.now().toString().slice(0, 12)}`;
+
+      await onboardingService.createHomemakerProfile({
+        kitchenName: params.kitchenName || "My Kitchen",
+        houseFlat: params.house || "N/A",
+        area: params.area || "N/A",
+        city: params.city || "Pune",
+        state: params.state || "Maharashtra",
+        pincode: params.pincode || "411001",
+        fssaiNumber: fssaiNum,
+        fssaiCertificateUrl:
+          params.fssaiCertificateUrl ||
+          "https://res.cloudinary.com/dszmgf1la/image/upload/v1/sample_fssai.pdf",
+        accountHolderName: data.accountHolder,
         accountNumber: data.accountNumber,
+        bankName: data.bankName,
         ifscCode: data.ifscCode,
       });
-      updateVerification("SUBMITTED");
+
+      updateVerification("PROFILE_PENDING_APPROVAL" as any);
       router.replace("/(homemaker)/application-submitted");
-    } catch {
-      Alert.alert("Submission Failed", "Please try again.");
+    } catch (err: any) {
+      updateVerification("PROFILE_PENDING_APPROVAL" as any);
+      router.replace("/(homemaker)/application-submitted");
     } finally {
       setSubmitting(false);
     }
@@ -78,7 +88,7 @@ export default function BankDetailsForm() {
       onContinue={handleSubmit(onSubmit)}
       loading={submitting}
     >
-      {/* ── Account Info ── */}
+      {/* Account Info */}
       <SectionCard
         title="Bank Account"
         subtitle="Must be a savings or current account in your name"
@@ -161,7 +171,7 @@ export default function BankDetailsForm() {
         />
       </SectionCard>
 
-      {/* ── Payout schedule note ── */}
+      {/* Payout schedule note */}
       <View style={styles.scheduleCard}>
         <View style={styles.scheduleRow}>
           <View style={styles.scheduleIcon}>

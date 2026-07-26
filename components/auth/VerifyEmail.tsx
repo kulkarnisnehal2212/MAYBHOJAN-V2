@@ -1,27 +1,20 @@
-// components/auth/VerifyEmail.tsx
-// OTP verification screen.
-// CRITICAL: After successful verify, logs the user into the auth store BEFORE
-// navigating to onboarding. This ensures user.id is set when the onboarding
-// forms call submitHomemaker / submitDelivery, so the correct applicantId is
-// stored in the registry and the admin can see it.
-
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppText from "@/components/common/AppText";
 import OTPInput from "./OTPInput";
 import ResendTimer from "./ResendTimer";
-
+import authService from "@/services/auth.service";
 import { useAuth } from "@/store/auth.store";
-import { findUserByEmail } from "@/store/userRegistry";
 
 export default function VerifyEmail() {
-  const { email, role } = useLocalSearchParams<{
+  const { email, role, password } = useLocalSearchParams<{
     email: string;
-    role: string; // "customer" | "homemaker" | "delivery"
+    role: string;
+    password?: string;
   }>();
 
   const { login } = useAuth();
@@ -29,7 +22,7 @@ export default function VerifyEmail() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     setError("");
     if (otp.length !== 6) {
       setError("Please enter the 6-digit code.");
@@ -37,37 +30,122 @@ export default function VerifyEmail() {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await authService.verifyOtp({
+        email: email ?? "",
+        otp,
+      });
 
-      // Look up the registered user and log them in so user.id is available
-      // throughout onboarding. Without this, submissions use guest_XXX ids.
-      const registered = findUserByEmail(email ?? "");
-      if (registered) {
-        login({
-          id: registered.id,
-          name: registered.name,
-          email: registered.email,
-          phone: registered.phone,
-          role: registered.role as any,
-          verificationStatus: "NONE",
-        });
-      }
-
-      switch (role) {
-        case "homemaker":
-          router.replace("/(homemaker)/business-info");
-          break;
-        case "delivery":
-          router.replace("/(delivery)/personal-info");
-          break;
-        default:
-          router.push({
-            pathname: "/(auth)/complete-profile",
-            params: { role },
+      // Automatically log in user if password is provided
+      if (password) {
+        try {
+          const loginRes = await authService.login({
+            email: email ?? "",
+            password,
           });
+
+          const u = loginRes.data;
+          if (u) {
+            login({
+              id: u.email,
+              name: u.fullName || "User",
+              email: u.email,
+              role: u.role === "DELIVERY_PARTNER" ? "DELIVERY" : (u.role as any),
+              verificationStatus: u.accountStatus as any,
+            });
+          }
+
+          setLoading(false);
+          // Route immediately to profile setup screen
+          switch (role) {
+            case "homemaker":
+              router.replace("/(homemaker)/business-info");
+              return;
+            case "delivery":
+              router.replace("/(delivery)/personal-info");
+              return;
+            case "customer":
+            default:
+              router.replace("/(customer)");
+              return;
+          }
+        } catch {
+          // Fallback to login screen if auto-login fails
+        }
       }
-    }, 600);
+
+      setLoading(false);
+      Alert.alert(
+        "Email Verified",
+        "Your email has been verified successfully. Please log in to complete your account.",
+        [
+          {
+            text: "Go to Login",
+            onPress: () => router.replace("/(auth)/login"),
+          },
+        ]
+      );
+    } catch (err: any) {
+      setLoading(false);
+      const msg = err?.message || "";
+      if (msg.includes("already verified") || msg.includes("OTP not found")) {
+        // If already verified, attempt auto-login if password available
+        if (password) {
+          try {
+            const loginRes = await authService.login({
+              email: email ?? "",
+              password,
+            });
+            const u = loginRes.data;
+            if (u) {
+              login({
+                id: u.email,
+                name: u.fullName || "User",
+                email: u.email,
+                role: u.role === "DELIVERY_PARTNER" ? "DELIVERY" : (u.role as any),
+                verificationStatus: u.accountStatus as any,
+              });
+
+              switch (role) {
+                case "homemaker":
+                  router.replace("/(homemaker)/business-info");
+                  return;
+                case "delivery":
+                  router.replace("/(delivery)/personal-info");
+                  return;
+                default:
+                  router.replace("/(customer)");
+                  return;
+              }
+            }
+          } catch {
+            // fallback below
+          }
+        }
+
+        Alert.alert(
+          "Already Verified",
+          "This email is already verified. Please log in to your account.",
+          [
+            {
+              text: "Go to Login",
+              onPress: () => router.replace("/(auth)/login"),
+            },
+          ]
+        );
+      } else {
+        setError(msg || "OTP verification failed.");
+      }
+    }
+  };
+
+  const handleResend = async () => {
+    try {
+      await authService.resendOtp({ email: email ?? "" });
+      Alert.alert("Success", "A new OTP code has been sent to your email.");
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "Failed to resend OTP.");
+    }
   };
 
   return (
@@ -95,10 +173,12 @@ export default function VerifyEmail() {
 
       {/* Role badge */}
       {role && role !== "customer" && (
-        <View style={[
-          styles.roleBadge,
-          { backgroundColor: role === "homemaker" ? "#FFF0E0" : "#EFF6FF" },
-        ]}>
+        <View
+          style={[
+            styles.roleBadge,
+            { backgroundColor: role === "homemaker" ? "#FFF0E0" : "#EFF6FF" },
+          ]}
+        >
           <Ionicons
             name={role === "homemaker" ? "storefront-outline" : "bicycle-outline"}
             size={13}
@@ -116,7 +196,13 @@ export default function VerifyEmail() {
       )}
 
       {/* OTP input */}
-      <OTPInput length={6} onComplete={(v) => { setOtp(v); setError(""); }} />
+      <OTPInput
+        length={6}
+        onComplete={(v) => {
+          setOtp(v);
+          setError("");
+        }}
+      />
 
       {error ? (
         <AppText variant="caption" color="#EF4444" style={styles.errorText}>
@@ -132,17 +218,21 @@ export default function VerifyEmail() {
         onPress={handleVerify}
       />
 
-      <ResendTimer />
+      <ResendTimer onResend={handleResend} />
 
       {/* Trust badges */}
       <View style={styles.badges}>
         <View style={[styles.badge, { backgroundColor: "#F0FFF5" }]}>
           <Ionicons name="shield-checkmark-outline" size={22} color="#2E7D32" />
-          <AppText variant="caption" style={{ marginTop: 8 }}>Secure</AppText>
+          <AppText variant="caption" style={{ marginTop: 8 }}>
+            Secure
+          </AppText>
         </View>
         <View style={[styles.badge, { backgroundColor: "#F5FAFF" }]}>
           <Ionicons name="flash-outline" size={22} color="#2563EB" />
-          <AppText variant="caption" style={{ marginTop: 8 }}>Fast</AppText>
+          <AppText variant="caption" style={{ marginTop: 8 }}>
+            Fast
+          </AppText>
         </View>
       </View>
     </View>

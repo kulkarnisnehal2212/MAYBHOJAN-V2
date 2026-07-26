@@ -2,7 +2,7 @@
 
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
     FlatList,
     RefreshControl,
@@ -36,6 +36,10 @@ export default function ApplicationsListScreen() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<ApplicationFilter>("ALL");
   const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    sync();
+  }, [sync]);
 
   const onRefresh = () => {
     setRefreshing(true);
