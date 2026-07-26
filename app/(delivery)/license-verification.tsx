@@ -1,16 +1,7 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-
+// app/(delivery)/license-verification.tsx
+// DeliveryLayout already provides SafeAreaView — no wrapper needed here.
 import LicenseVerificationForm from "@/components/delivery/forms/LicenseVerificationForm";
 
 export default function LicenseVerificationScreen() {
-  return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: "#FFF9F5",
-      }}
-    >
-      <LicenseVerificationForm />
-    </SafeAreaView>
-  );
+  return <LicenseVerificationForm />;
 }

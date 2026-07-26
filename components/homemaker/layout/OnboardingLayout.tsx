@@ -1,12 +1,14 @@
+// components/homemaker/layout/OnboardingLayout.tsx
+
 import { ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  View,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import OnboardingHeader from "./OnboardingHeader";
 import StickyFooter from "./StickyFooter";
@@ -33,9 +35,9 @@ export default function OnboardingLayout({
   disabled,
 }: Props) {
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
@@ -43,13 +45,12 @@ export default function OnboardingLayout({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.scroll}
         >
-          <View style={styles.wrapper}>
+          <View style={styles.inner}>
             <OnboardingHeader
               title={title}
               subtitle={subtitle}
               currentStep={currentStep}
             />
-
             {children}
           </View>
         </ScrollView>
@@ -66,18 +67,18 @@ export default function OnboardingLayout({
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
     backgroundColor: "#FFF9F5",
-    width: "100%",
   },
-
+  flex: {
+    flex: 1,
+  },
   scroll: {
-    paddingBottom: 130,
+    paddingBottom: 24,
   },
-
-  wrapper: {
-    paddingHorizontal: 15,
-    paddingTop: 14,
+  inner: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
   },
 });

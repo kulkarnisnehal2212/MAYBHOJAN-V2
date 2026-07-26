@@ -1,11 +1,16 @@
-import { router } from "expo-router";
-import { StyleSheet, View } from "react-native";
+// components/delivery/status/VerificationPending.tsx
+
 import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppText from "@/components/common/AppText";
 
-export default function VerificationPending() {
+interface Props {
+  onRefresh?: () => void;
+}
+
+export default function VerificationPending({ onRefresh }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.iconContainer}>
@@ -23,6 +28,7 @@ export default function VerificationPending() {
         style={styles.description}
       >
         Your driving license has been submitted successfully.
+        {"\n"}Our team is reviewing your documents.
       </AppText>
 
       <AppText
@@ -36,28 +42,45 @@ export default function VerificationPending() {
 
       <View style={styles.infoCard}>
         <Ionicons name="shield-checkmark" size={22} color="#34A853" />
-
         <AppText variant="bodySmall" style={styles.infoText}>
           Your information is securely encrypted and reviewed only by the
           MayBhojan verification team.
         </AppText>
       </View>
 
-      <View style={styles.buttons}>
-        <AppButton
-          title="Go to Home"
-          variant="secondary"
-          onPress={() => router.replace("/")}
-        />
-
-        <View style={{ height: 14 }} />
-
-        <AppButton
-          title="Track Verification"
-          variant="primary"
-          onPress={() => router.replace("/(delivery)/verification-pending")}
-        />
+      <View style={styles.steps}>
+        <StepRow icon="checkmark-circle" color="#22C55E" label="License Submitted" />
+        <StepRow icon="time" color="#F59E0B" label="Admin Review" />
+        <StepRow icon="ellipse-outline" color="#D1D5DB" label="Approval" />
       </View>
+
+      {onRefresh && (
+        <AppButton
+          title="Refresh Status"
+          variant="secondary"
+          onPress={onRefresh}
+          style={styles.refreshBtn}
+        />
+      )}
+    </View>
+  );
+}
+
+function StepRow({
+  icon,
+  color,
+  label,
+}: {
+  icon: string;
+  color: string;
+  label: string;
+}) {
+  return (
+    <View style={styles.stepRow}>
+      <Ionicons name={icon as any} size={20} color={color} />
+      <AppText variant="bodySmall" style={styles.stepLabel}>
+        {label}
+      </AppText>
     </View>
   );
 }
@@ -69,7 +92,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 24,
   },
-
   iconContainer: {
     width: 110,
     height: 110,
@@ -78,37 +100,48 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "center",
+    marginBottom: 30,
   },
-
   title: {
-    marginTop: 30,
+    marginBottom: 14,
   },
-
   description: {
-    marginTop: 14,
     lineHeight: 24,
   },
-
   note: {
     marginTop: 10,
+    marginBottom: 32,
   },
-
   infoCard: {
     flexDirection: "row",
     backgroundColor: "#EEF8F2",
     borderRadius: 18,
     padding: 18,
-    marginTop: 40,
     alignItems: "flex-start",
+    marginBottom: 24,
   },
-
   infoText: {
     flex: 1,
     marginLeft: 12,
     lineHeight: 20,
   },
-
-  buttons: {
-    marginTop: 40,
+  steps: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    gap: 16,
+    marginBottom: 24,
+  },
+  stepRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  stepLabel: {
+    marginLeft: 12,
+  },
+  refreshBtn: {
+    marginTop: 8,
   },
 });

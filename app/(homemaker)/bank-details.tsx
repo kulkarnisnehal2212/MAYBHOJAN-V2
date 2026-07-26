@@ -1,16 +1,7 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-
+// app/(homemaker)/bank-details.tsx
+// OnboardingLayout already provides SafeAreaView — no wrapper needed here.
 import BankDetailsForm from "@/components/homemaker/forms/BankDetailsForm";
 
 export default function BankDetailsScreen() {
-  return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: "#FFFDF9",
-      }}
-    >
-      <BankDetailsForm />
-    </SafeAreaView>
-  );
+  return <BankDetailsForm />;
 }

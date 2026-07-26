@@ -1,19 +1,22 @@
+// components/delivery/layout/DeliveryLayout.tsx
+
+import { ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import AppText from "@/components/common/AppText";
-
 import DeliveryHeader from "./DeliveryHeader";
 import DeliveryStepper from "./DeliveryStepper";
 import StickyFooter from "./StickyFooter";
 
 interface Props {
-  children: React.ReactNode;
+  children: ReactNode;
   title: string;
   subtitle: string;
   currentStep: number;
@@ -32,70 +35,90 @@ export default function DeliveryLayout({
   disabled,
 }: Props) {
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <DeliveryHeader title={title} />
-
-        <AppText
-          variant="caption"
-          color="#C56A18"
-          weight="bold"
-          style={styles.stepText}
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          Step {currentStep} of 2
-        </AppText>
+          <View style={styles.inner}>
+            {/* Brand header + back button */}
+            <DeliveryHeader title={title} />
 
-        <DeliveryStepper currentStep={currentStep} />
+            {/* Step indicator */}
+            <DeliveryStepper currentStep={currentStep} />
 
-        <AppText variant="h2" weight="bold">
-          {title}
-        </AppText>
+            {/* Step badge */}
+            <View style={styles.badge}>
+              <View style={styles.badgeDot} />
+              <AppText variant="caption" weight="bold" color="#B35A00">
+                Step {currentStep} of 2
+              </AppText>
+            </View>
 
-        <AppText variant="body" color="#6B7280" style={styles.subtitle}>
-          {subtitle}
-        </AppText>
+            {/* Screen title */}
+            <AppText variant="h2" weight="bold" style={styles.title}>
+              {title}
+            </AppText>
+            <AppText variant="body" color="#7A6E64" style={styles.subtitle}>
+              {subtitle}
+            </AppText>
 
-        <View style={styles.body}>{children}</View>
-      </ScrollView>
+            {/* Form content */}
+            <View style={styles.body}>{children}</View>
+          </View>
+        </ScrollView>
 
-      <StickyFooter
-        onContinue={onContinue}
-        loading={loading}
-        disabled={disabled}
-      />
-    </KeyboardAvoidingView>
+        <StickyFooter
+          onContinue={onContinue}
+          loading={loading}
+          disabled={disabled}
+        />
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  safe: {
     flex: 1,
     backgroundColor: "#FFF9F5",
   },
-
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 12,
-    paddingBottom: 40,
+  flex: { flex: 1 },
+  scroll: { paddingBottom: 24 },
+  inner: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
   },
-
-  stepText: {
-    marginBottom: 10,
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF0E4",
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    marginBottom: 14,
+    gap: 6,
   },
-
+  badgeDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: "#F28C28",
+  },
+  title: {
+    marginBottom: 8,
+    color: "#1C0A00",
+  },
   subtitle: {
-    marginTop: 8,
-    lineHeight: 24,
+    lineHeight: 22,
   },
-
   body: {
-    marginTop: 28,
+    marginTop: 24,
   },
 });

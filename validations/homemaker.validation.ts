@@ -28,14 +28,15 @@ export const bankDetailsSchema = z
 
     accountNumber: z
       .string()
-      .min(9, "Invalid account number")
-      .max(18, "Invalid account number"),
+      .min(6, "Account number must be at least 6 digits")
+      .max(18, "Account number too long"),
 
-    confirmAccountNumber: z.string(),
+    confirmAccountNumber: z.string().min(1, "Please confirm account number"),
 
     ifscCode: z
       .string()
-      .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC code"),
+      .min(4, "Enter a valid IFSC code")
+      .regex(/^[A-Z]{4}[0][A-Z0-9]{6}$/, "IFSC format: 4 letters + 0 + 6 chars (e.g. HDFC0001234)"),
   })
   .refine((data) => data.accountNumber === data.confirmAccountNumber, {
     message: "Account numbers do not match",

@@ -1,6 +1,7 @@
-import { StyleSheet, View } from "react-native";
+// components/delivery/layout/StickyFooter.tsx
 
 import AppButton from "@/components/common/AppButton";
+import { StyleSheet, View } from "react-native";
 
 interface Props {
   onContinue: () => void;
@@ -12,7 +13,7 @@ export default function StickyFooter({ onContinue, loading, disabled }: Props) {
   return (
     <View style={styles.container}>
       <AppButton
-        title="Continue"
+        title="Continue →"
         variant="primary"
         loading={loading}
         disabled={disabled}
@@ -24,10 +25,16 @@ export default function StickyFooter({ onContinue, loading, disabled }: Props) {
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingHorizontal: 24,
-    paddingVertical: 18,
-    borderTopWidth: 1,
-    borderColor: "#F1F1F1",
-    backgroundColor: "#FFF9F5",
+    paddingTop: 18,
+    paddingBottom: 28,
+    shadowColor: "#7C3A00",
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 16,
   },
 });

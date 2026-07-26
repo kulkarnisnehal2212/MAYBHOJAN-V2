@@ -1,52 +1,59 @@
-import { StyleSheet, View } from "react-native";
+// components/homemaker/common/StepIndicator.tsx
 
 import AppText from "@/components/common/AppText";
+import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 
 interface Props {
   currentStep: number;
 }
 
-const steps = ["Business Info", "Bank Details"];
+const STEPS = ["Business Info", "Bank Details"];
 
 export default function StepIndicator({ currentStep }: Props) {
   return (
     <View style={styles.container}>
-      {steps.map((step, index) => {
-        const stepNumber = index + 1;
-
-        const active = stepNumber === currentStep;
-
-        const completed = stepNumber < currentStep;
+      {STEPS.map((label, index) => {
+        const num = index + 1;
+        const completed = num < currentStep;
+        const active = num === currentStep;
 
         return (
-          <View key={step} style={styles.stepWrapper}>
+          <View key={label} style={styles.item}>
+            {/* Circle + connector */}
             <View style={styles.row}>
               <View
                 style={[
                   styles.circle,
-                  completed && styles.completedCircle,
-                  active && styles.activeCircle,
+                  active && styles.circleActive,
+                  completed && styles.circleCompleted,
                 ]}
               >
-                <AppText
-                  variant="caption"
-                  weight="bold"
-                  color={active || completed ? "#FFFFFF" : "#9CA3AF"}
-                >
-                  {stepNumber}
-                </AppText>
+                {completed ? (
+                  <Ionicons name="checkmark" size={13} color="#FFFFFF" />
+                ) : (
+                  <AppText
+                    variant="caption"
+                    weight="bold"
+                    color={active ? "#FFFFFF" : "#B0A090"}
+                  >
+                    {num}
+                  </AppText>
+                )}
               </View>
 
-              {index !== steps.length - 1 && (
-                <View style={[styles.line, completed && styles.activeLine]} />
+              {index < STEPS.length - 1 && (
+                <View style={[styles.line, completed && styles.lineActive]} />
               )}
             </View>
 
             <AppText
               variant="caption"
-              style={[styles.label, active && styles.activeLabel]}
+              weight={active ? "bold" : "regular"}
+              color={active ? "#B35A00" : completed ? "#B35A00" : "#B0A090"}
+              style={styles.label}
             >
-              {step}
+              {label}
             </AppText>
           </View>
         );
@@ -58,54 +65,46 @@ export default function StepIndicator({ currentStep }: Props) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 18,
-    marginBottom: 30,
+    marginTop: 20,
+    marginBottom: 28,
   },
-
-  stepWrapper: {
+  item: {
     flex: 1,
   },
-
   row: {
     flexDirection: "row",
     alignItems: "center",
   },
-
   circle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: "#F4E7DA",
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#EDE0D4",
     justifyContent: "center",
     alignItems: "center",
   },
-
-  activeCircle: {
+  circleActive: {
+    backgroundColor: "#F28C28",
+    shadowColor: "#F28C28",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  circleCompleted: {
     backgroundColor: "#B35A00",
   },
-
-  completedCircle: {
-    backgroundColor: "#B35A00",
-  },
-
   line: {
     flex: 1,
-    height: 1.5,
-    marginHorizontal: 10,
-    backgroundColor: "#E7D4C3",
+    height: 2,
+    marginHorizontal: 8,
+    backgroundColor: "#EDE0D4",
+    borderRadius: 2,
   },
-
-  activeLine: {
+  lineActive: {
     backgroundColor: "#B35A00",
   },
-
   label: {
-    marginTop: 8,
-    color: "#9CA3AF",
-  },
-
-  activeLabel: {
-    color: "#7C3A00",
+    marginTop: 6,
   },
 });

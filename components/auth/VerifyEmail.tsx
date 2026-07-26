@@ -1,21 +1,74 @@
-import { router, useLocalSearchParams } from "expo-router";
+// components/auth/VerifyEmail.tsx
+// OTP verification screen.
+// CRITICAL: After successful verify, logs the user into the auth store BEFORE
+// navigating to onboarding. This ensures user.id is set when the onboarding
+// forms call submitHomemaker / submitDelivery, so the correct applicantId is
+// stored in the registry and the admin can see it.
+
 import { Ionicons } from "@expo/vector-icons";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import AppButton from "@/components/common/AppButton";
 import AppText from "@/components/common/AppText";
-
-// Next module
 import OTPInput from "./OTPInput";
 import ResendTimer from "./ResendTimer";
+
+import { useAuth } from "@/store/auth.store";
+import { findUserByEmail } from "@/store/userRegistry";
 
 export default function VerifyEmail() {
   const { email, role } = useLocalSearchParams<{
     email: string;
-    role: string;
+    role: string; // "customer" | "homemaker" | "delivery"
   }>();
 
-  const otp = "123456"; // Temporary
+  const { login } = useAuth();
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleVerify = () => {
+    setError("");
+    if (otp.length !== 6) {
+      setError("Please enter the 6-digit code.");
+      return;
+    }
+
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+
+      // Look up the registered user and log them in so user.id is available
+      // throughout onboarding. Without this, submissions use guest_XXX ids.
+      const registered = findUserByEmail(email ?? "");
+      if (registered) {
+        login({
+          id: registered.id,
+          name: registered.name,
+          email: registered.email,
+          phone: registered.phone,
+          role: registered.role as any,
+          verificationStatus: "NONE",
+        });
+      }
+
+      switch (role) {
+        case "homemaker":
+          router.replace("/(homemaker)/business-info");
+          break;
+        case "delivery":
+          router.replace("/(delivery)/personal-info");
+          break;
+        default:
+          router.push({
+            pathname: "/(auth)/complete-profile",
+            params: { role },
+          });
+      }
+    }, 600);
+  };
 
   return (
     <View style={styles.container}>
@@ -23,57 +76,73 @@ export default function VerifyEmail() {
         <Ionicons name="arrow-back" size={24} color="#1F2937" />
       </Pressable>
 
+      {/* Icon */}
       <View style={styles.iconContainer}>
         <Ionicons name="mail-open" size={38} color="#FFFFFF" />
       </View>
 
-      <AppText variant="h2" align="center">
+      <AppText variant="h2" weight="bold" align="center" style={styles.title}>
         Verify Your Email
       </AppText>
 
-      <AppText variant="body" align="center" style={styles.subtitle}>
-        We've sent a 6-digit verification
-        {"\n"}
-        code to
+      <AppText variant="body" align="center" color="#6B7280" style={styles.subtitle}>
+        We've sent a 6-digit verification code to
       </AppText>
 
-      <AppText variant="body" align="center" style={styles.email}>
+      <AppText variant="body" weight="bold" align="center" style={styles.email}>
         {email}
       </AppText>
 
-      <OTPInput />
+      {/* Role badge */}
+      {role && role !== "customer" && (
+        <View style={[
+          styles.roleBadge,
+          { backgroundColor: role === "homemaker" ? "#FFF0E0" : "#EFF6FF" },
+        ]}>
+          <Ionicons
+            name={role === "homemaker" ? "storefront-outline" : "bicycle-outline"}
+            size={13}
+            color={role === "homemaker" ? "#B35A00" : "#1D4ED8"}
+          />
+          <AppText
+            variant="caption"
+            weight="bold"
+            color={role === "homemaker" ? "#B35A00" : "#1D4ED8"}
+            style={{ marginLeft: 5 }}
+          >
+            {role === "homemaker" ? "HOMEMAKER" : "DELIVERY PARTNER"}
+          </AppText>
+        </View>
+      )}
+
+      {/* OTP input */}
+      <OTPInput length={6} onComplete={(v) => { setOtp(v); setError(""); }} />
+
+      {error ? (
+        <AppText variant="caption" color="#EF4444" style={styles.errorText}>
+          {error}
+        </AppText>
+      ) : null}
 
       <AppButton
-        title="Verify"
+        title="Verify & Continue"
+        loading={loading}
         disabled={otp.length !== 6}
         style={styles.button}
-        onPress={() =>
-          router.push({
-            pathname: "/(auth)/complete-profile",
-            params: {
-              role,
-            },
-          })
-        }
+        onPress={handleVerify}
       />
 
       <ResendTimer />
 
-      <View style={styles.bottom}>
-        <View style={[styles.card, { backgroundColor: "#F0FFF5" }]}>
+      {/* Trust badges */}
+      <View style={styles.badges}>
+        <View style={[styles.badge, { backgroundColor: "#F0FFF5" }]}>
           <Ionicons name="shield-checkmark-outline" size={22} color="#2E7D32" />
-
-          <AppText variant="caption" style={{ marginTop: 10 }}>
-            Secure
-          </AppText>
+          <AppText variant="caption" style={{ marginTop: 8 }}>Secure</AppText>
         </View>
-
-        <View style={[styles.card, { backgroundColor: "#F5FAFF" }]}>
+        <View style={[styles.badge, { backgroundColor: "#F5FAFF" }]}>
           <Ionicons name="flash-outline" size={22} color="#2563EB" />
-
-          <AppText variant="caption" style={{ marginTop: 10 }}>
-            Fast
-          </AppText>
+          <AppText variant="caption" style={{ marginTop: 8 }}>Fast</AppText>
         </View>
       </View>
     </View>
@@ -85,13 +154,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
-
   back: {
     position: "absolute",
     top: 0,
     left: 0,
+    padding: 4,
   },
-
   iconContainer: {
     width: 82,
     height: 82,
@@ -100,31 +168,43 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "center",
-    marginBottom: 28,
+    marginBottom: 24,
   },
-
+  title: {
+    marginBottom: 10,
+    color: "#1C0A00",
+  },
   subtitle: {
-    marginTop: 10,
     color: "#6B7280",
   },
-
   email: {
-    marginTop: 6,
-    fontWeight: "700",
+    marginTop: 4,
+    color: "#1F2937",
   },
-
+  roleBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 20,
+    marginTop: 12,
+  },
+  errorText: {
+    textAlign: "center",
+    marginTop: 8,
+  },
   button: {
-    marginTop: 30,
+    marginTop: 24,
   },
-
-  bottom: {
+  badges: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 50,
+    marginTop: 40,
+    gap: 12,
   },
-
-  card: {
-    width: "47%",
+  badge: {
+    flex: 1,
     borderRadius: 18,
     paddingVertical: 20,
     alignItems: "center",

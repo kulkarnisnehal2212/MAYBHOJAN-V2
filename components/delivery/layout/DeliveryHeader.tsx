@@ -1,24 +1,23 @@
-import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+// components/delivery/layout/DeliveryHeader.tsx
 
 import AppText from "@/components/common/AppText";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
 
-interface DeliveryHeaderProps {
+interface Props {
   title: string;
 }
 
-export default function DeliveryHeader({ title }: DeliveryHeaderProps) {
+export default function DeliveryHeader({ title }: Props) {
   return (
     <View style={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.backButton}>
-        <Ionicons name="arrow-back" size={22} color="#1F2937" />
+      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Ionicons name="arrow-back" size={20} color="#7C3A00" />
       </Pressable>
-
-      <AppText variant="title" weight="bold">
-        {title}
+      <AppText variant="label" weight="bold" color="#F28C28" style={styles.brand}>
+        MAYBHOJAN
       </AppText>
-
       <View style={styles.placeholder} />
     </View>
   );
@@ -26,25 +25,23 @@ export default function DeliveryHeader({ title }: DeliveryHeaderProps) {
 
 const styles = StyleSheet.create({
   container: {
-    height: 60,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: 6,
   },
-
-  backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: "#FFFFFF",
+  backBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#FFF0E4",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#ECECEC",
   },
-
+  brand: {
+    letterSpacing: 1.5,
+  },
   placeholder: {
-    width: 42,
+    width: 38,
   },
 });

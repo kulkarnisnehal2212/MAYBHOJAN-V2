@@ -1,16 +1,7 @@
-import { SafeAreaView } from "react-native-safe-area-context";
-
+// app/(homemaker)/business-info.tsx
+// OnboardingLayout already provides SafeAreaView — no wrapper needed here.
 import BusinessInfoForm from "@/components/homemaker/forms/BusinessInfoForm";
 
 export default function BusinessInfoScreen() {
-  return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: "#FFFDF9",
-      }}
-    >
-      <BusinessInfoForm />
-    </SafeAreaView>
-  );
+  return <BusinessInfoForm />;
 }
